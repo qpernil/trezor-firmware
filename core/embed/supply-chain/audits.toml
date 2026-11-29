@@ -6,6 +6,12 @@ who = "matejcik <ja@matejcik.cz>"
 criteria = "safe-to-deploy"
 version = "0.2.2"
 
+[[audits.qrcodegen-no-heap]]
+who = "OpenAI Codex"
+criteria = "safe-to-deploy"
+version = "1.8.1"
+notes = "Reviewed the published no-std QR encoder source and manifest. No build script or dependencies, unsafe code forbidden, and encoding uses caller-supplied buffers."
+
 [[audits.stable_deref_trait]]
 who = "matejcik <ja@matejcik.cz>"
 criteria = "safe-to-deploy"

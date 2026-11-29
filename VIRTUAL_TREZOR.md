@@ -31,6 +31,18 @@ The fork carries these changes as separate commits:
   The integration build uses `RUSTC_BOOTSTRAP=1` for upstream experimental
   language features. Compiler upgrades require revalidation.
 
+The firmware builds the `qrcodegen-no-heap` crate from the QR Code generator
+submodule. Cargo Vet covers the published `1.8.1` crate. The vendored source at
+`3c6d0b3cefb4e049dc337e82237c9644399716a8` has also been reviewed against that
+release, which was published from `49a66a2b8bb8f8852fd2e1deb00b8672f5760139`.
+The source differences update alignment-pattern arithmetic, group digits and
+alphanumeric characters into fixed-size chunks, and correct the doctest import
+name. The manifest explicitly selects the same Rust 2015 edition. A comparison
+of versions 1–40 and all four correction levels matched the release for 1,438
+QR matrices and both over-capacity cases. Review the source differences again
+when the submodule pin changes, since Cargo Vet checks the published source for
+this path dependency.
+
 The legacy integration replaces platform objects at link time. Safe 3 uses
 model `T3B1`; the Linux worker is not production-authenticated Trezor hardware.
 

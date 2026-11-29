@@ -22,8 +22,13 @@ url = "https://raw.githubusercontent.com/zcash/rust-ecosystem/main/supply-chain/
 [policy.pareen]
 audit-as-crates-io = true
 
-[policy.qrcodegen]
+[policy.qrcodegen-no-heap]
 audit-as-crates-io = true
+notes = "Vendored by submodule. See VIRTUAL_TREZOR.md for the source review of the pinned revision."
+
+[policy.trezor-thp]
+audit-as-crates-io = false
+notes = "First-party Trezor crate compiled from the firmware repository."
 
 [policy.trezor-tjpgdec]
 audit-as-crates-io = true
@@ -192,11 +197,6 @@ notes = "no-unsafe"
 [[exemptions.pathdiff]]
 version = "0.2.3"
 criteria = "safe-to-deploy"
-
-[[exemptions.qrcodegen]]
-version = "1.8.0"
-criteria = "safe-to-deploy"
-notes = "forbid-unsafe"
 
 [[exemptions.regex-automata]]
 version = "0.4.14"
