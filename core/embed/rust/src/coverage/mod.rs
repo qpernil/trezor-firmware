@@ -38,8 +38,14 @@ impl core::cmp::PartialEq for Key {
 
 impl core::cmp::Eq for Key {}
 
-static COVERAGE_DATA: RwLock<FnvIndexMap<Key, u64, { 1024 * 1024 }>> =
-    RwLock::new(FnvIndexMap::new());
+// heapless index maps support at most 2^16 entries. Split the coverage
+// buffer across maps to retain space for up to 2^20 distinct source lines.
+const SHARD_COUNT: usize = 16;
+const LINES_PER_SHARD: usize = 1 << 16;
+type CoverageShard = FnvIndexMap<Key, u64, LINES_PER_SHARD>;
+
+static COVERAGE_DATA: RwLock<[CoverageShard; SHARD_COUNT]> =
+    RwLock::new([const { CoverageShard::new() }; SHARD_COUNT]);
 
 struct Item<'a>((&'a Key, &'a u64));
 
@@ -60,7 +66,9 @@ extern "C" fn py_add(file: Obj, line: Obj) -> Obj {
             file: file.try_into()?,
             line: line.try_into()?,
         };
-        match COVERAGE_DATA.write().entry(key) {
+        // Consecutive lines in one file are spread evenly across the maps.
+        let shard = usize::from(key.line ^ key.file.to_u16()) % SHARD_COUNT;
+        match COVERAGE_DATA.write()[shard].entry(key) {
             Entry::Occupied(e) => {
                 *e.into_mut() += 1;
             }
@@ -78,7 +86,11 @@ extern "C" fn py_get() -> Obj {
     let block = || {
         let list = {
             let data = COVERAGE_DATA.read();
-            List::from_iter(data.iter().map(Item))?
+            let mut list = List::with_capacity(data.iter().map(|shard| shard.len()).sum())?;
+            for entry in data.iter().flat_map(|shard| shard.iter()) {
+                list.append(Item(entry).try_into()?)?;
+            }
+            list
         };
         Ok(list.leak().into())
     };
